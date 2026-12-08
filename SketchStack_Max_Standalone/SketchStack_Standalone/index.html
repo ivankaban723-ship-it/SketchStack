@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="SketchStack — a local-first visual architecture studio and code scaffold generator.">
+  <title>SketchStack — Architecture Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="brand-copy"><strong>SketchStack</strong><small>ARCHITECTURE STUDIO</small></div>
+      </div>
+      <div class="project-meta">
+        <input id="projectName" class="project-name" value="Untitled project" maxlength="64" aria-label="Project name">
+        <span class="save-indicator"><i id="saveDot"></i><span id="saveStatus">Saved locally</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+        <button class="icon-button" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
+        <span class="top-separator"></span>
+        <button class="button button-quiet" id="importBtn">Import</button>
+        <button class="button button-quiet" id="exportJsonBtn">Save diagram</button>
+        <button class="button button-secondary" id="generateBtn"><span class="spark">✦</span> Generate code</button>
+        <button class="button button-primary" id="exportZipBtn">Export project ZIP <span>↓</span></button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <aside class="left-panel panel">
+        <div class="panel-heading"><div><span class="eyebrow">BUILD</span><h2>Components</h2></div><span class="count-pill" id="nodeCount">0</span></div>
+        <div class="palette-search-wrap"><span>⌕</span><input id="paletteSearch" placeholder="Find a component…" autocomplete="off"></div>
+        <div id="palette" class="palette-list">
+          <section class="palette-group" data-group="Interface">
+            <div class="group-title">INTERFACE</div>
+            <button class="palette-item" data-add="page"><span class="item-icon purple">▣</span><span><b>Page</b><small>Web page or screen</small></span><kbd>A</kbd></button>
+            <button class="palette-item" data-add="component"><span class="item-icon violet">◇</span><span><b>UI Component</b><small>Reusable interface block</small></span><kbd>A</kbd></button>
+          </section>
+          <section class="palette-group" data-group="Backend">
+            <div class="group-title">BACKEND</div>
+            <button class="palette-item" data-add="api"><span class="item-icon blue">⌘</span><span><b>API Route</b><small>HTTP endpoint</small></span><kbd>A</kbd></button>
+            <button class="palette-item" data-add="service"><span class="item-icon cyan">⚙</span><span><b>Service</b><small>Business logic</small></span><kbd>A</kbd></button>
+            <button class="palette-item" data-add="auth"><span class="item-icon orange">◈</span><span><b>Authentication</b><small>Identity and access</small></span><kbd>A</kbd></button>
+          </section>
+          <section class="palette-group" data-group="Data">
+            <div class="group-title">DATA</div>
+            <button class="palette-item" data-add="database"><span class="item-icon green">▤</span><span><b>Database</b><small>Persistent storage</small></span><kbd>A</kbd></button>
+            <button class="palette-item" data-add="queue"><span class="item-icon pink">⇄</span><span><b>Queue</b><small>Background jobs</small></span><kbd>A</kbd></button>
+          </section>
+          <section class="palette-group" data-group="Infrastructure">
+            <div class="group-title">INFRASTRUCTURE</div>
+            <button class="palette-item" data-add="docker"><span class="item-icon slate">▦</span><span><b>Docker Service</b><small>Container or deployment</small></span><kbd>A</kbd></button>
+          </section>
+        </div>
+        <div class="left-panel-footer">
+          <button class="template-button" id="sampleBtn"><span>✧</span><span><b>Load sample architecture</b><small>See a ready-made example</small></span><span class="arrow">→</span></button>
+          <div class="local-note"><span>◉</span> Local-first · Your diagram stays on this device</div>
+        </div>
+      </aside>
+
+      <main class="center-column">
+        <section class="canvas-panel panel">
+          <div class="canvas-toolbar">
+            <div class="tool-group">
+              <button class="tool-button active" id="selectModeBtn" title="Select and move (V)"><span>↖</span> Select</button>
+              <button class="tool-button" id="connectModeBtn" title="Connect two components (C)"><span>⌁</span> Connect</button>
+              <span class="toolbar-divider"></span>
+              <button class="tool-button compact" id="fitBtn" title="Fit to content">⛶</button>
+            </div>
+            <div class="canvas-toolbar-right">
+              <span class="canvas-hint" id="modeHint">Drag components to arrange your architecture</span>
+              <div class="zoom-control"><button id="zoomOutBtn" aria-label="Zoom out">−</button><span id="zoomValue">100%</span><button id="zoomInBtn" aria-label="Zoom in">+</button></div>
+            </div>
+          </div>
+          <div class="canvas-viewport" id="canvasViewport" aria-label="Architecture canvas">
+            <div class="canvas-world" id="canvasWorld">
+              <svg class="edge-layer" id="edgeLayer" viewBox="0 0 2400 1600" aria-hidden="true">
+                <defs><marker id="edgeArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#858ca2"></path></marker></defs>
+              </svg>
+              <div class="nodes-layer" id="nodesLayer"></div>
+            </div>
+            <div class="empty-canvas" id="emptyCanvas">
+              <div class="empty-orbit"><span>▣</span><i>◇</i><b>⌘</b></div>
+              <h3>Your architecture starts here</h3>
+              <p>Add a component from the left panel, or load the sample project to explore the editor.</p>
+              <button class="button button-primary" id="emptyAddBtn">＋ Add your first component</button>
+            </div>
+            <div class="canvas-bottom-hint"><kbd>Space</kbd> + drag to pan <span>·</span> Scroll to zoom <span>·</span> <kbd>Del</kbd> to remove</div>
+          </div>
+        </section>
+
+        <section class="code-panel panel" id="codePanel">
+          <div class="code-header">
+            <div class="code-heading"><span class="code-terminal-icon">&lt;/&gt;</span><div><b>Generated workspace</b><small id="codeSummary">Generate code from your architecture</small></div></div>
+            <div class="code-actions"><span class="generated-label" id="generatedLabel">NOT GENERATED</span><button id="copyCodeBtn" class="small-action" title="Copy current file" disabled>Copy file</button><button id="toggleCodeBtn" class="small-action" title="Hide code panel">⌄</button></div>
+          </div>
+          <div class="code-content" id="codeContent">
+            <nav class="file-list" id="fileList"><div class="file-placeholder">Generate code to see project files.</div></nav>
+            <div class="code-view">
+              <div class="code-file-bar"><span id="activeFileName">No file selected</span><span id="codeLanguage">—</span></div>
+              <pre class="code-pre"><code id="codeOutput" class="code-output">// Your generated code will appear here.
+// Add components to the canvas, then click “Generate code”.</code></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right-panel panel">
+        <div class="inspector-header"><div><span class="eyebrow">CONFIGURE</span><h2>Properties</h2></div><button id="clearSelectionBtn" class="subtle-close" title="Clear selection">×</button></div>
+        <div id="inspectorContent" class="inspector-content">
+          <div class="inspector-empty"><div class="empty-target">⌖</div><b>Nothing selected</b><p>Select a component on the canvas to edit its properties and settings.</p></div>
+        </div>
+        <div class="inspector-footer"><div class="footer-meta"><span class="status-dot"></span><span>LOCAL PROJECT</span></div><span id="projectStats">0 components · 0 links</span></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
